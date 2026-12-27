@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oft-arrival-check"
+version = "1.0.1"
+description = "Does your LayerZero v2 token (OFT) still arrive on Ethereum after the Glamsterdam upgrade? Measures it on a local copy, without a key."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Weio, Inc.", email = "sales@weio.ai"}]
+keywords = ["ethereum", "layerzero", "oft", "glamsterdam", "gas", "eip-8037", "eip-8038"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Weio = "https://weio.ai"
+
+[project.scripts]
+oft-arrival-check = "oft_arrival_check:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["oft_arrival_check"]
