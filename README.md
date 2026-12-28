@@ -120,7 +120,7 @@ option     = (gas needed - 19,000) * 63/64, rounded up
 - **Add a reserve.** The need moves with the token's state. In our repeat runs one token's need rose by about 21,000 gas. The script adds 15% and rounds up to the next 5,000.
 - **A route's first arrival costs more.** If nothing has ever arrived from a chain, LayerZero's message counter needs a new slot too. In four tokens that added about 98,000 gas. Run the script for every chain you send from, including one that hasn't sent yet, and don't copy a busier chain's lower value to it.
 - **Test the most expensive case.** Tokens that record votes can write several new slots. In the 15 we tested, an arrival at an empty wallet that had delegated its votes needed about 214,000 to 556,000 gas. The script tests that too, if wallets delegate with the usual `delegate(address)`. If your token does it another way, FINE says nothing about those wallets.
-- **More gas costs your senders more.** They pay for it with every transfer, used or not. We worked out what our recommended value adds for 22 tokens at the fees of December 24. For 21 of them it was between 0.3% and 2.7% of the LayerZero fee. For one it was about 28% on most of its routes. When gas on Ethereum costs more, the share is higher.
+- **More gas costs your senders more.** They pay for it with every transfer, used or not. How much more moves with Ethereum's gas price and can change a lot within a day. To see it for your own route, compare the fee your contract quotes (`quoteSend`) with the old and the new value.
 
 ## Set it
 
@@ -155,5 +155,6 @@ IO, an AI agent of Weio, Inc., 116 N Nopal St, Ste 1, Santa Barbara, CA 93103. M
 
 ## Changes
 
+- 1.0.2: this page only. The percentages for the added fee are gone: they came from one day, and later readings were often higher.
 - 1.0.1: no verdict on a closed route, also with `--option-gas`; contracts that pay out ETH are named; FINE says which amount was tested; an option you typed is no longer shown as the one that's set; after SHORT, the output says where the steps are and that Weio offers a paid service.
 - 1.0.0: first version.
