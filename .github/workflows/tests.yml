@@ -1,0 +1,66 @@
+# Runs the tests in test/. What they check and what they don't is in test/README.md.
+#
+# The second job reads Ethereum's state from a public node. If that node leaves a question unanswered after four tries, or is so
+# slow that the program gives no answer, the tests are skipped, not failed: the job stays green, but it shows a warning that says
+# NOT CHECKED, here and in the summary of the run. So a green job without that warning means that the whole check ran, and a red
+# one that something is wrong with the program, the tests or their setup.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 3"        # Wednesdays at 05:23 UTC. GitHub stops this by itself after 60 days without activity here
+  workflow_dispatch:            # by hand
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline tests, Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1         # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0     # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python test/test_offline.py -v
+
+  whole-check:
+    name: Whole check on a local copy of Ethereum
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1         # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0     # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf     # v1.9.2
+        with:
+          version: v1.11.0      # the oldest version that the README allows
+          cache: false
+      - run: anvil --version    # without anvil the tests would only be skipped, so stop here
+      - name: Run the whole check
+        shell: bash             # this adds pipefail, so a failed test isn't hidden by tee
+        run: python test/test_whole_check.py -v 2>&1 | tee result.txt
+      - name: Say whether it was checked
+        shell: bash
+        run: |
+          if reason=$(grep -m1 -o "NOT CHECKED.*" result.txt); then
+            reason=${reason%?}      # without the quotation mark at its end
+            echo "::warning title=The whole check did not run to its end::$reason"
+            echo "$reason" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The whole check ran against a made-up token on a local copy of Ethereum." >> "$GITHUB_STEP_SUMMARY"
+          fi

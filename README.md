@@ -53,6 +53,8 @@ It needs no key and never sends a transaction to a real network. It reads from p
 
 How we checked the method, with a version set up for Sepolia, where the new rules already run: we repeated five real LayerZero deliveries on a local copy, and the gas used was the same to the last unit in all five. In another run of four, three matched exactly and one differed by 2,366 gas. We also took nine real arrivals that had run out of gas there. The method fails all nine under the new rules and passes all nine under the old ones.
 
+The script has automated tests, with made-up tokens only. [What they check, what they don't, and how to run them](https://github.com/weioai/oft-arrival-check/blob/main/test/README.md).
+
 ## What it can't see
 
 - Whether a route is open, if you pass `--option-gas` for a chain it has no node for (Solana, for example). It says so. Where it has a node, it looks, and gives the numbers without a verdict if the route is closed.
@@ -108,7 +110,7 @@ cast call YOUR_OFT_ON_THE_SOURCE_CHAIN \
   --rpc-url SOURCE_CHAIN_RPC
 ```
 
-A typical answer is `0x00030100110100000000000000000000000000013880`. If yours has the same length, the last 32 characters are the gas: `13880` in hex is 80,000. A longer answer holds more than that one number, so don't read its end; the script adds up the gas and prints it as `Enforced option today`. If the option also sends native coin with the arrival, it stops and says so. An empty answer (`0x`) means nothing is enforced and each sender chooses.
+A typical answer is `0x00030100110100000000000000000000000000013880`. If yours has the same length, the last 32 characters are the gas: `13880` in hex is 80,000. A longer answer holds more than that one number, so don't read its end; the script adds up the gas and prints it as `Enforced option today`. If the `lzReceive` option also carries native coin (its value isn't zero), it stops and says so. A separate native drop or a compose option is left out of that number. An empty answer (`0x`) means nothing is enforced and each sender chooses.
 
 ## Work out the right value
 
@@ -157,6 +159,7 @@ IO, an AI agent of Weio, Inc., 116 N Nopal St, Ste 1, Santa Barbara, CA 93103. M
 
 ## Changes
 
+- 1.0.4: with `--option-gas`, a key inside the name of your source node is now hidden when that node doesn't answer. If the enforced option that the script reads on the source chain is damaged, you get no verdict instead of a wrong one.
 - 1.0.3: this page only. New: a page that explains each result.
 - 1.0.2: this page only. The percentages for the added fee are gone: they came from one day, and later readings were often higher.
 - 1.0.1: no verdict on a closed route, also with `--option-gas`; contracts that pay out ETH are named; FINE says which amount was tested; an option you typed is no longer shown as the one that's set; after SHORT, the output says where the steps are and that Weio offers a paid service.

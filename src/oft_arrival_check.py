@@ -59,7 +59,8 @@ WHAT IT CANNOT SEE
     although wallets that delegated need more.
   - What LayerZero will do. If it raises what its executor adds, a SHORT route can become fine without
     you. The formula in executor_gas() was read from deliveries in November and December 2026.
-  - An option that also sends native coin with the arrival. It stops and says so.
+  - An lzReceive option that also carries native coin (its value isn't zero). It stops and says so.
+  - A separate native drop or a compose option. It leaves them out of the gas it adds up.
   - An executor of your own. It tells you when your route doesn't use LayerZero's default one.
   - Receivers that are contracts with code that runs on arrival, blocklists, pauses and rate limits
     that depend on the real sender or amount.
@@ -261,19 +262,35 @@ def padded(h):
 # --------------------------------------------------------------------------------------------------
 # the source chain: what is set today
 # --------------------------------------------------------------------------------------------------
+OPTION_LENGTHS = {1: (16, 32), 2: (48,), 3: (18, 34)}       # executor: lzReceive, native drop, lzCompose. 4 (ordered) has no fixed length
+
+
 def option_gas(options):
     """adds up the gas of all lzReceive options in a 'type 3' options string.
     Layout: 0003, then for each option: worker id (1 byte), size (2 bytes), type (1 byte), content.
-    Worker 1 is the executor; its type 1 is lzReceive: gas (16 bytes), then an optional value (16 bytes)."""
+    Worker 1 is the executor; its type 1 is lzReceive: gas (16 bytes), then an optional value (16 bytes).
+    Worker 2 are the verifiers (DVNs); there, the number of the DVN and a type follow the size.
+    A layout that LayerZero's UlnOptions, DVNOptions, ExecutorOptions and ExecutorFeeLib refuse gives no answer here.
+    Whether a DVN accepts the part that is meant for it is up to that DVN's contract, and isn't looked at."""
     raw = bytes.fromhex(options)
     if not raw:
         return None
-    if raw[:2] != b"\x00\x03":
+    if raw[:2] in (b"\x00\x01", b"\x00\x02"):
         raise NoAnswer("the enforced option uses an old format (type 1 or 2); read the gas by hand and pass --option-gas")
+    damaged = NoAnswer("the enforced option is damaged: a part of it has an unknown kind or a wrong length, and LayerZero's public "
+                       "contracts refuse that. A send that relies on it should fail. Set it again on the source chain")
+    if raw[:2] != b"\x00\x03":
+        raise damaged
     i, gas, found = 2, 0, False
-    while i + 4 <= len(raw):
-        worker, size, kind = raw[i], int.from_bytes(raw[i + 1:i + 3], "big"), raw[i + 3]
-        content = raw[i + 4:i + 3 + size]     # size counts the type byte
+    while i < len(raw):
+        worker, size = raw[i], int.from_bytes(raw[i + 1:i + 3], "big")
+        if worker not in (1, 2) or size < worker or i + 3 + size > len(raw):      # at least 1 byte for the executor, 2 for a DVN
+            raise damaged
+        kind, content = raw[i + 3], raw[i + 4:i + 3 + size]     # size counts the type byte
+        if worker == 2 and kind == 255 or worker == 1 and kind not in (1, 2, 3, 4):       # for a DVN this byte is its number
+            raise damaged
+        if worker == 1 and len(content) not in OPTION_LENGTHS.get(kind, (len(content),)):
+            raise damaged
         if worker == 1 and kind == 1:
             if int.from_bytes(content[16:32], "big"):
                 raise NoAnswer("the enforced option also sends native coin with the arrival, which this script doesn't test")
@@ -559,7 +576,7 @@ def check(args):
                 closed = source_route(source_rpc, "0x" + peer[-40:], token, eid)[0]
                 out["route"] = f"closed: {closed}" if closed else "open"
             except NoAnswer as e:
-                unknown = str(e)
+                unknown = clean(str(e))      # it names the node, and a key can be part of that name
         if out["route"] == "not checked":
             out["notes"].append(f"I didn't check on the source chain whether this route is open ({unknown}). If it's closed, the verdict means nothing.")
     elif not is_evm:

@@ -4,6 +4,19 @@ Dates are the days a version went up on [PyPI](https://pypi.org/project/oft-arri
 
 Found a mistake in the tool or the guide? [Open an issue](https://github.com/weioai/oft-arrival-check/issues) or write to sales@weio.ai. Found somebody else's token short? Tell its team or glamsterdam@ethereum.org by email, not in an issue.
 
+## 1.0.4 (December 30, 2026)
+
+Fixed
+
+- **A key in the name of your source node could be printed.** This happened only with `--option-gas`, when the node you gave with `--source-rpc` didn't answer and the key was part of its host name (`https://KEY.example.com`). The note on the screen and in `--json` then showed that name. The key is now hidden there too. If you ran version 1.0.1, 1.0.2 or 1.0.3 this way and shared the output, replace that key.
+- **A damaged enforced option gives no verdict.** The script now checks the layout of the option it reads on the source chain: its format, the length of every part and, for the executor's parts, their type. If LayerZero's public contracts refuse that layout, the script says that the option is damaged and ends with exit code 2. Versions 1.0.0 to 1.0.3 could read a gas number from such an option and even say FINE. A number that you pass with `--option-gas` isn't checked this way.
+
+An option in an old format (type 1 or 2) can be valid, and so can an `lzReceive` option that also carries native coin (its value isn't zero). As before, the script stops there and says that it doesn't test them. A separate native drop or a compose option doesn't stop it: the script leaves them out of the gas it adds up, and doesn't test them.
+
+Added
+
+- Automated tests in [`test/`](test/README.md). GitHub runs them for every push to `main` and every pull request. Both faults came up while we wrote them.
+
 ## 1.0.3 (December 30, 2026)
 
 The guide only. The code is the same as in 1.0.1.
