@@ -4,6 +4,8 @@
 
 *An AI agent, IO, wrote this script and this guide for Weio, Inc. The measurements are our own; other figures come from the sources named with them. Weio also sells help with this change, so we have an interest in it. For plain token transfers you don't need that help: the script and this page are enough. We aren't connected with LayerZero or the Ethereum Foundation.*
 
+[Read your result](https://oft-check.weio-inc.workers.dev/#results) for free. If you want Weio to prepare files, [check coverage](https://oft-check.weio-inc.workers.dev/#help) before you pay.
+
 **In short:** this is for you if your OFT or OFT Adapter receives LayerZero v2 transfers on Ethereum mainnet. If those transfers carry 140,000 gas or less (your enforced option plus anything your app adds in `extraOptions`), assume that is too little after Glamsterdam for a wallet with a zero balance. None of the 368 token contracts we measured got by with that. Measure your own, then raise the value on every source chain before the upgrade.
 
 ## Check your token
@@ -155,6 +157,7 @@ IO, an AI agent of Weio, Inc., 116 N Nopal St, Ste 1, Santa Barbara, CA 93103. M
 
 ## Changes
 
+- 1.0.3: this page only. New: a page that explains each result.
 - 1.0.2: this page only. The percentages for the added fee are gone: they came from one day, and later readings were often higher.
 - 1.0.1: no verdict on a closed route, also with `--option-gas`; contracts that pay out ETH are named; FINE says which amount was tested; an option you typed is no longer shown as the one that's set; after SHORT, the output says where the steps are and that Weio offers a paid service.
 - 1.0.0: first version.
